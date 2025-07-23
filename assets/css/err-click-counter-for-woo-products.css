@@ -1,0 +1,14 @@
+.err-click-count-display {
+    margin-top: 10px !important;
+    margin-bottom: 0 !important;
+    color: #000;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.err-click-count-display::before {
+    content: '\21AF';
+    display: inline-block;
+    padding-right: 5px;
+}

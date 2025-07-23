@@ -1,0 +1,115 @@
+# Copyright (C) 2025 Err
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Err - Click Counter for Woo Products 1.25.0\n"
+"Report-Msgid-Bugs-To: https://ketnoi.id.vn/websites/plugins/thuong-mai-dien-tu/click-counter-for-woo-products\n"
+"POT-Creation-Date: 2025-06-02 13:45+0700\n"
+"MIME-Version: 1.25.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Err\n"
+"X-Textdomain-Support: yes\n"
+"X-Domain: err-click-counter-for-woo-products\n"
+
+#: err-click-counter-for-woo-products.php:5
+msgid "Tracks and displays the number of clicks on WooCommerce product buttons (e.g., 'Add to cart', external product links)."
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:19
+#: err-click-counter-for-woo-products.php:106
+msgid "Click Counter Settings"
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:20
+msgid "Click Counter"
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:32
+msgid "Display Label Settings"
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:36
+msgid "Choose Label for External Product"
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:44
+msgid "Custom Label for Normal Product Actions"
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:56
+msgid "Settings"
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:78
+#: err-click-counter-for-woo-products.php:175
+#: err-click-counter-for-woo-products.php:179
+msgid "Clicks"
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:81
+msgid "Downloads"
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:85
+msgid "Select the label you want to display before the count for \"External product\"."
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:92
+#: err-click-counter-for-woo-products.php:260
+msgid "Added to cart:"
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:98
+msgid "Enter the custom label for simple, variable, or grouped products. Example: \"Added to cart:\" or \"Popularity:\"."
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:110
+msgid "Save Settings"
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:132
+msgid "Saving..."
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:133
+msgid "Settings Saved!"
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:134
+msgid "Error saving settings."
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:143
+msgid "You do not have permission to save settings."
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:155
+msgid "Settings saved successfully."
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:159
+msgid "Settings are already up to date."
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:161
+msgid "Could not save settings. Please try again."
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:165
+msgid "No settings data received."
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:250
+msgid "Clicks: "
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:252
+msgid "Downloads: "
+msgstr ""
+
+#: err-click-counter-for-woo-products.php:296
+#: err-click-counter-for-woo-products.php:298
+msgid "Donate"
+msgstr ""
