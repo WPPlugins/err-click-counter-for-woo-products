@@ -1,19 +1,19 @@
 <?php
 /**
- * Plugin Name: Err - Click Counter for Woo Products
- * Plugin URI: https://ketnoi.id.vn/website/plugins/thuong-mai-dien-tu/click-counter-for-woo-products
- * Description: Tracks and displays the number of clicks on WooCommerce product buttons (e.g., 'Add to cart', external product links).
- * Version: 1.25.0
- * Requires at least: 5.2
- * Requires PHP: 7.2
- * Requires Plugins: woocommerce
- * Author: Err
- * Author URI: https://profiles.wordpress.org/nmtnguyen56/
- * Contributors: nmtnguyen56
- * License: GPLv2 or later
- * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: err-click-counter-for-woo-products
- * Domain Path: /languages
+ * Plugin Name:         Click Counter for Woo Products
+ * Plugin URI:          https://err-mouse.id.vn
+ * Description:         Tracks and displays the number of clicks on WooCommerce product buttons (e.g., 'Add to cart', external product links).
+ * Version:             1.25.2
+ * Requires at least:   5.2
+ * Requires PHP:        7.2
+ * Requires Plugins:    woocommerce
+ * Author:              Err
+ * Author URI:          https://profiles.wordpress.org/nmtnguyen56/
+ * Contributors:        nmtnguyen56
+ * License:             GPLv2 or later
+ * License URI:         https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:         err-click-counter-for-woo-products
+ * Domain Path:         /languages
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // REWRITTEN: Use a unique and longer prefix for all constants.
 define( 'ERRCCFWP_SETTINGS_SLUG', 'err-click-counter-settings' );
 define( 'ERRCCFWP_OPTION_NAME', 'errplugin_click_counter_options' );
-define( 'ERRCCFWP_VERSION', '1.25.0' );
+define( 'ERRCCFWP_VERSION', '1.25.2' );
 
 add_action('admin_menu', 'errplugin_click_counter_add_settings_page');
 function errplugin_click_counter_add_settings_page() {
@@ -183,7 +183,7 @@ function errplugin_click_counter_admin_settings_scripts($hook_suffix) {
     // Styles for the donate link on the plugins page.
     if ( $is_plugins_page ) {
         $donate_css = "
-            .errccfwp-donate-link {
+            .err-donate-link {
                 font-weight: bold;
                 background: linear-gradient(90deg, #0066ff, #00a1ff, rgb(255, 0, 179), #0066ff);
                 background-size: 200% auto;
@@ -385,9 +385,9 @@ function errplugin_click_count_html() {
 
 /* Donate */
 function errccfwp_donate_link_html() {
-	$donate_url = 'https://ketnoi.id.vn/website/donate';
+	$donate_url = 'https://err-mouse.id.vn/donate';
 	printf(
-		'<a href="%1$s" target="_blank" rel="noopener noreferrer" class="errccfwp-donate-link" aria-label="%2$s"><span>%3$s 🚀</span></a>',
+		'<a href="%1$s" target="_blank" rel="noopener noreferrer" class="err-donate-link" aria-label="%2$s"><span>%3$s 🚀</span></a>',
 		esc_url( $donate_url ),
 		esc_attr__( 'Donate to support this plugin', 'err-custom-login-page' ),
 		esc_html__( 'Donate', 'err-custom-login-page' )

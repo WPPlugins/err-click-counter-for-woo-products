@@ -1,19 +1,19 @@
-=== Err - Click Counter for Woo Products ===
-Contributors: nmtnguyen56
-Donate link: https://ketnoi.id.vn/website/donate
-Tags: woocommerce, click counter, product clicks, tracking, external product
-Requires at least: 5.2
-Tested up to: 6.8
-Requires PHP: 7.2
-Stable tag: 1.25.0
-License: GPLv2 or later
-License URI: https://www.gnu.org/licenses/gpl-2.0.html
+=== Click Counter for Woo Products ===
+Contributors:       nmtnguyen56
+Donate link:        https://err-mouse.id.vn/donate
+Tags:               Woowoocommerce, click counter, product clicks, tracking, external product
+Requires at least:  5.2
+Tested up to:       6.9
+Requires PHP:       7.2
+Stable tag:         1.25.2
+License:            GPLv2 or later
+License URI:        https://www.gnu.org/licenses/gpl-2.0.html
 
 Tracks and displays the number of clicks on WooCommerce product buttons (e.g., 'Add to cart', external product links).
 
 == Description ==
 
-"Err - Click Counter for Woo Products" is a powerful and easy-to-use WordPress plugin designed to help you track and display the number of clicks (or downloads for external/affiliate products) on your WooCommerce products.
+"Click Counter for Woo Products" is a powerful and easy-to-use WordPress plugin designed to help you track and display the number of clicks (or downloads for external/affiliate products) on your WooCommerce products.
 
 This plugin provides an intuitive way to assess customer engagement and interest in each product. The click count will be displayed on the product detail page and in the product list in the admin area.
 
@@ -108,6 +108,9 @@ The plugin includes an `err-click-counter-for-woo-products.pot` file so you can 
 
 == Changelog ==
 
+= 1.25.2 =
+* Change name ^^
+
 = 1.25.0 =
 * Initial release.
 
@@ -118,8 +121,8 @@ The plugin includes an `err-click-counter-for-woo-products.pot` file so you can 
 
 == Support ==
 
-If you have any questions or issues, please visit the plugin page at [Plugin URI](https://ketnoi.id.vn/website/plugins/thuong-mai-dien-tu/click-counter-for-woo-products) for more information or to contact the author.
+If you have any questions or issues, please visit the plugin page at [Plugin URI](https://err-mouse.id.vn) for more information or to contact the author.
 
 == Donate ==
 
-If you find this plugin useful, please consider [donating](https://ketnoi.id.vn/website/donate) to support future development. Thank you!
+If you find this plugin useful, please consider [donating](https://err-mouse.id.vn/donate) to support future development. Thank you!

@@ -1,11 +1,14 @@
 <?php
 /**
- * Uninstall Script for Err - Click Counter for Woo Products
+ * Uninstall Script for Click Counter for Woo Products
  *
  * This file is executed when the plugin is uninstalled (deleted) from the WordPress admin.
  *
  * @package ErrClickCounterForWooProducts
  */
+
+// Bỏ qua cảnh báo biến toàn cục
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
     exit;
