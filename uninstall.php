@@ -7,7 +7,6 @@
  * @package ErrClickCounterForWooProducts
  */
 
-// Bỏ qua cảnh báo biến toàn cục
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {

@@ -1,9 +1,8 @@
 <?php
 /**
  * Plugin Name:         Click Counter for Woo Products
- * Plugin URI:          https://err-mouse.id.vn
  * Description:         Tracks and displays the number of clicks on WooCommerce product buttons (e.g., 'Add to cart', external product links).
- * Version:             1.25.2
+ * Version:             1.26.0
  * Requires at least:   5.2
  * Requires PHP:        7.2
  * Requires Plugins:    woocommerce
@@ -23,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // REWRITTEN: Use a unique and longer prefix for all constants.
 define( 'ERRCCFWP_SETTINGS_SLUG', 'err-click-counter-settings' );
 define( 'ERRCCFWP_OPTION_NAME', 'errplugin_click_counter_options' );
-define( 'ERRCCFWP_VERSION', '1.25.2' );
+define( 'ERRCCFWP_VERSION', '1.26.0' );
 
 add_action('admin_menu', 'errplugin_click_counter_add_settings_page');
 function errplugin_click_counter_add_settings_page() {
@@ -171,7 +170,7 @@ function errplugin_click_counter_admin_settings_scripts($hook_suffix) {
             true
         );
 
-        wp_localize_script('err-admin-settings-script', 'ErrAdminSettings', array(
+        wp_localize_script('errccfwp-admin-settings-script', 'ErrAdminSettings', array(
             'ajax_url' => admin_url('admin-ajax.php'),
             'nonce'    => wp_create_nonce('errplugin_click_counter_settings_nonce'),
             'saving_text' => __('Saving...', 'err-click-counter-for-woo-products'),
