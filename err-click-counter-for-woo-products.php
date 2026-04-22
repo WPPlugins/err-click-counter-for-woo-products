@@ -2,13 +2,12 @@
 /**
  * Plugin Name:         Click Counter for Woo Products
  * Description:         Tracks and displays the number of clicks on WooCommerce product buttons (e.g., 'Add to cart', external product links).
- * Version:             1.26.0
+ * Version:             1.26.1
  * Requires at least:   5.2
  * Requires PHP:        7.2
  * Requires Plugins:    woocommerce
- * Author:              Err
+ * Author:              Chout
  * Author URI:          https://profiles.wordpress.org/nmtnguyen56/
- * Contributors:        nmtnguyen56
  * License:             GPLv2 or later
  * License URI:         https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:         err-click-counter-for-woo-products
@@ -22,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // REWRITTEN: Use a unique and longer prefix for all constants.
 define( 'ERRCCFWP_SETTINGS_SLUG', 'err-click-counter-settings' );
 define( 'ERRCCFWP_OPTION_NAME', 'errplugin_click_counter_options' );
-define( 'ERRCCFWP_VERSION', '1.26.0' );
+define( 'ERRCCFWP_VERSION', '1.26.1' );
 
 add_action('admin_menu', 'errplugin_click_counter_add_settings_page');
 function errplugin_click_counter_add_settings_page() {
@@ -196,7 +195,7 @@ function errplugin_click_counter_admin_settings_scripts($hook_suffix) {
             @keyframes errGradientText {
                 to { background-position: -200% center; }
             }";
-        wp_add_inline_style( 'wp-admin', $donate_css );
+        wp_add_inline_style( 'errccfwp-admin-settings-styles', $donate_css );
     }
 }
 
@@ -384,21 +383,11 @@ function errplugin_click_count_html() {
 
 /* Donate */
 function errccfwp_donate_link_html() {
-	$donate_url = 'https://err-mouse.id.vn/donate';
+	$donate_url = 'https://chout.id.vn/donate';
 	printf(
 		'<a href="%1$s" target="_blank" rel="noopener noreferrer" class="err-donate-link" aria-label="%2$s"><span>%3$s 🚀</span></a>',
 		esc_url( $donate_url ),
 		esc_attr__( 'Donate to support this plugin', 'err-custom-login-page' ),
 		esc_html__( 'Donate', 'err-custom-login-page' )
 	);
-}
-
-add_filter( 'plugin_row_meta', 'errccfwp_plugin_row_meta', 10, 2 );
-function errccfwp_plugin_row_meta( $links, $file ) {
-	if ( plugin_basename( __FILE__ ) === $file ) {
-		ob_start();
-		errccfwp_donate_link_html();
-		$links['donate'] = ob_get_clean();
-	}
-	return $links;
 }

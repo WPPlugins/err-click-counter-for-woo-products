@@ -1,11 +1,11 @@
 === Click Counter for Woo Products ===
 Contributors:       nmtnguyen56
-Donate link:        https://err-mouse.id.vn/donate
+Donate link:        https://chout.id.vn/donate
 Tags:               Woowoocommerce, click counter, product clicks, tracking, external product
 Requires at least:  5.2
 Tested up to:       6.9
 Requires PHP:       7.2
-Stable tag:         1.26.0
+Stable tag:         1.26.1
 License:            GPLv2 or later
 License URI:        https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -124,8 +124,8 @@ The plugin includes an `err-click-counter-for-woo-products.pot` file so you can 
 
 == Support ==
 
-If you have any questions or issues, please visit the plugin page at [Plugin URI](https://err-mouse.id.vn) for more information or to contact the author.
+If you have any questions or issues, please contact the author.
 
 == Donate ==
 
-If you find this plugin useful, please consider [donating](https://err-mouse.id.vn/donate) to support future development. Thank you!
+If you find this plugin useful, please consider [donating](https://chout.id.vn/donate) to support future development. Thank you!
