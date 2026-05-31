@@ -2,9 +2,9 @@
 /**
  * Plugin Name:         Click Counter for Woo Products
  * Description:         Tracks and displays the number of clicks on WooCommerce product buttons (e.g., 'Add to cart', external product links).
- * Version:             1.26.1
+ * Version:             1.26.2
  * Requires at least:   5.2
- * Requires PHP:        7.2
+ * Requires PHP:        7.4
  * Requires Plugins:    woocommerce
  * Author:              Chout
  * Author URI:          https://profiles.wordpress.org/nmtnguyen56/

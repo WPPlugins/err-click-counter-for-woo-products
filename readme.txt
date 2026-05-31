@@ -3,9 +3,9 @@ Contributors:       nmtnguyen56
 Donate link:        https://chout.id.vn/donate
 Tags:               Woowoocommerce, click counter, product clicks, tracking, external product
 Requires at least:  5.2
-Tested up to:       6.9
-Requires PHP:       7.2
-Stable tag:         1.26.1
+Tested up to:       7.0
+Requires PHP:       7.4
+Stable tag:         1.26.2
 License:            GPLv2 or later
 License URI:        https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,7 +31,6 @@ This plugin provides an intuitive way to assess customer engagement and interest
 * **Clean and Optimized Code:** Developed following WordPress best practices.
 * **Translation Ready:** Includes a `.pot` file for easy translation into other languages.
 * **Quick Settings Link:** Adds a "Settings" link directly to the plugin list for quick access.
-* **Donate Link:** Support the developer via a Donate link on the plugin page and in the settings page.
 
 This plugin is a useful tool for WooCommerce store owners who want to better understand customer behavior and identify their most popular products.
 
