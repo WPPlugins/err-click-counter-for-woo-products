@@ -11,7 +11,7 @@
     padding: 40px;
 }
 
-#err-click-counter-for-woo-products .wrap {
+#err-click-counter-for-woo-products>div {
     max-width: 1000px;
     padding: 60px 40px;
     border-radius: 20px;
@@ -27,6 +27,7 @@
 #err-click-counter-for-woo-products h1 {
     margin-bottom: 60px;
     font-size: 30px;
+    line-height: 1.4;
 }
 
 #err-click-counter-for-woo-products h1>span {

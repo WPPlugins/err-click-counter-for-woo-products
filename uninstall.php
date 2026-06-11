@@ -18,15 +18,8 @@ delete_option( 'errplugin_click_counter_options' );
 global $wpdb;
 $meta_key = '_product_click_count';
 
-$all_posts_with_meta = get_posts( array(
-    'post_type'      => 'product',
-    'posts_per_page' => -1,
-    'meta_key'       => $meta_key,
-    'fields'         => 'ids',
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+$wpdb->query( $wpdb->prepare( 
+    "DELETE FROM {$wpdb->postmeta} WHERE meta_key = %s", 
+    $meta_key 
 ) );
-
-if ( ! empty( $all_posts_with_meta ) ) {
-    foreach ( $all_posts_with_meta as $post_id ) {
-        delete_post_meta( $post_id, $meta_key );
-    }
-}

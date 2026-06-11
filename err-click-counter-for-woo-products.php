@@ -2,7 +2,7 @@
 /**
  * Plugin Name:         Click Counter for Woo Products
  * Description:         Tracks and displays the number of clicks on WooCommerce product buttons (e.g., 'Add to cart', external product links).
- * Version:             1.26.2
+ * Version:             1.27.0
  * Requires at least:   5.2
  * Requires PHP:        7.4
  * Requires Plugins:    woocommerce
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // REWRITTEN: Use a unique and longer prefix for all constants.
 define( 'ERRCCFWP_SETTINGS_SLUG', 'err-click-counter-settings' );
 define( 'ERRCCFWP_OPTION_NAME', 'errplugin_click_counter_options' );
-define( 'ERRCCFWP_VERSION', '1.26.1' );
+define( 'ERRCCFWP_VERSION', '1.27.0' );
 
 add_action('admin_menu', 'errplugin_click_counter_add_settings_page');
 function errplugin_click_counter_add_settings_page() {
@@ -130,8 +130,8 @@ function errplugin_click_counter_normal_product_label_field_render() {
 
 function errplugin_click_counter_render_settings_page() { ?>
     <div id="err-click-counter-for-woo-products">
-        <div class="wrap">
-            <h1><?php echo esc_html(get_admin_page_title()); ?><span class="author">by <a href="https://profiles.wordpress.org/nmtnguyen56/" target="_blank" rel="noopener noreferrer">Err</a></span><span class="donate"><?php errccfwp_donate_link_html(); ?></span></h1>
+        <div>
+            <h1><?php echo esc_html(get_admin_page_title()); ?><span class="author">by <a href="https://profiles.wordpress.org/nmtnguyen56/" target="_blank" rel="noopener noreferrer">Err</a></span><span class="donate"><?php errplugin_donate_link_html(); ?></span></h1>
             <form id="err-click-counter-settings-form" method="post"> 
                 <?php
                 settings_fields('errplugin_click_counter_settings_group'); 
@@ -280,22 +280,41 @@ function errplugin_product_clicks_column_orderby( $query ) {
 add_action('wp_ajax_errplugin_increment_click_count', 'errplugin_handle_increment_click_count');
 add_action('wp_ajax_nopriv_errplugin_increment_click_count', 'errplugin_handle_increment_click_count'); 
 function errplugin_handle_increment_click_count() {
+    global $wpdb;
 
     check_ajax_referer('errplugin_click_counter_nonce', 'nonce');
 
     if (isset($_POST['product_id']) && !empty($_POST['product_id'])) {
         $product_id = intval($_POST['product_id']);
-        $count = get_post_meta($product_id, '_product_click_count', true);
 
-        if ($count === '') {
-            $count = 0;
-        } else {
-            $count = intval($count);
+        if ( get_post_type($product_id) !== 'product' ) {
+            wp_send_json_error('Invalid product ID.');
+            wp_die();
         }
 
-        $count++;
-        update_post_meta($product_id, '_product_click_count', $count);
-        wp_send_json_success(array('new_count' => $count));
+        $meta_key = '_product_click_count';
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $exists = $wpdb->get_var( $wpdb->prepare(
+            "SELECT meta_id FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = %s",
+            $product_id,
+            $meta_key
+        ) );
+
+        if ( $exists ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $wpdb->query( $wpdb->prepare(
+                "UPDATE {$wpdb->postmeta} SET meta_value = meta_value + 1 WHERE post_id = %d AND meta_key = %s",
+                $product_id,
+                $meta_key
+            ) );
+        } else {
+            add_post_meta( $product_id, $meta_key, 1, true );
+        }
+
+        $count = get_post_meta($product_id, $meta_key, true);
+
+        wp_send_json_success(array('new_count' => intval($count)));
     } else {
         wp_send_json_error('Missing or invalid product ID.');
     }
@@ -382,12 +401,12 @@ function errplugin_click_count_html() {
 }
 
 /* Donate */
-function errccfwp_donate_link_html() {
+function errplugin_donate_link_html() {
 	$donate_url = 'https://chout.id.vn/donate';
 	printf(
 		'<a href="%1$s" target="_blank" rel="noopener noreferrer" class="err-donate-link" aria-label="%2$s"><span>%3$s 🚀</span></a>',
 		esc_url( $donate_url ),
-		esc_attr__( 'Donate to support this plugin', 'err-custom-login-page' ),
-		esc_html__( 'Donate', 'err-custom-login-page' )
+		esc_attr__( 'Donate to support this plugin', 'err-click-counter-for-woo-products' ),
+		esc_html__( 'Donate', 'err-click-counter-for-woo-products' )
 	);
 }

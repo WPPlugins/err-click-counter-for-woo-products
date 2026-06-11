@@ -5,7 +5,7 @@ Tags:               Woowoocommerce, click counter, product clicks, tracking, ext
 Requires at least:  5.2
 Tested up to:       7.0
 Requires PHP:       7.4
-Stable tag:         1.26.2
+Stable tag:         1.27.0
 License:            GPLv2 or later
 License URI:        https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,11 @@ The plugin includes an `err-click-counter-for-woo-products.pot` file so you can 
 5.  **"Clicks" column in the admin product list:** Shows the new column in the WooCommerce product list, displaying click counts and sortability.
 
 == Changelog ==
+
+= 1.27.0 =
+* Security Fix: Resolve potential IDOR vulnerability in AJAX click counter.
+* Fix: Optimize click counting mechanism to prevent race conditions and ensure accurate tracking.
+* Fix: Prevent memory exhaustion issues during plugin uninstallation on large stores.
 
 = 1.26.0 =
 * Fix lỗi nhỏ.
