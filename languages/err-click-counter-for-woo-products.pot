@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Click Counter for Woo Products 1.27.1\n"
+"Project-Id-Version: Click Counter for Woo Products 1.27.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/err-click-counter-for-woo-products/\n"
 "POT-Creation-Date: 2025-06-02 13:45+0700\n"
 "MIME-Version: 1.26.0\n"

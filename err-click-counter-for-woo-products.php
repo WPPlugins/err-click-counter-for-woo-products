@@ -2,7 +2,7 @@
 /**
  * Plugin Name:         Click Counter for Woo Products
  * Description:         Tracks and displays the number of clicks on WooCommerce product buttons (e.g., 'Add to cart', external product links).
- * Version:             1.27.1
+ * Version:             1.27.2
  * Requires at least:   5.2
  * Requires PHP:        7.4
  * Requires Plugins:    woocommerce
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // REWRITTEN: Use a unique and longer prefix for all constants.
 define( 'ERRCCFWP_SETTINGS_SLUG', 'err-click-counter-settings' );
 define( 'ERRCCFWP_OPTION_NAME', 'errplugin_click_counter_options' );
-define( 'ERRCCFWP_VERSION', '1.27.1' );
+define( 'ERRCCFWP_VERSION', '1.27.2' );
 
 add_action('admin_menu', 'errplugin_click_counter_add_settings_page');
 function errplugin_click_counter_add_settings_page() {

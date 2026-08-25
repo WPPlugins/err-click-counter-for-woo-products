@@ -1,4 +1,4 @@
-﻿jQuery(document).ready(function($) {
+jQuery(document).ready(function($) {
 
     // Helper: update display element counter in DOM
     function updateCounterDisplay(productId, newCount) {

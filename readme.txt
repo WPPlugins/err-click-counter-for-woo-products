@@ -5,7 +5,7 @@ Tags:               Woowoocommerce, click counter, product clicks, tracking, ext
 Requires at least:  5.2
 Tested up to:       7.1
 Requires PHP:       7.4
-Stable tag:         1.27.1
+Stable tag:         1.27.2
 License:            GPLv2 or later
 License URI:        https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,9 @@ The plugin includes an `err-click-counter-for-woo-products.pot` file so you can 
 5.  **"Clicks" column in the admin product list:** Shows the new column in the WooCommerce product list, displaying click counts and sortability.
 
 == Changelog ==
+
+= 1.27.2 =
+* Fixed: The plugin generated 3 characters of unexpected output during activation. If you notice “headers already sent” messages, problems with syndication feeds or other issues, try deactivating or removing this plugin.
 
 = 1.27.1 =
 * Tested up to WordPress 7.1.
