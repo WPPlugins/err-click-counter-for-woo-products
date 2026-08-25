@@ -1,92 +1,191 @@
-jQuery(document).ready(function($) {
+﻿jQuery(document).ready(function($) {
 
-    $('body').on('click', 'a.product_type_external, .single_add_to_cart_button, .add_to_cart_button', function(e) {
+    // Helper: update display element counter in DOM
+    function updateCounterDisplay(productId, newCount) {
+        if (!productId) {
+            return;
+        }
+
+        var $displayElement = $('.err-click-count-display[data-product-id="' + productId + '"]');
+        if ($displayElement.length) {
+            var labelPrefix = $displayElement.data('label-prefix');
+            if (typeof labelPrefix === 'undefined' || labelPrefix === '') {
+                var currentText = $displayElement.text().trim();
+                var match = currentText.match(/^(.*[:\s])\d+$/);
+                if (match && match[1]) {
+                    labelPrefix = match[1];
+                } else {
+                    labelPrefix = 'Clicks: ';
+                }
+            }
+
+            if (typeof newCount === 'number') {
+                $displayElement.text(labelPrefix + newCount);
+            } else {
+                // Increment existing displayed value by 1
+                var text = $displayElement.text().trim();
+                var numMatch = text.match(/(\d+)$/);
+                var currentVal = numMatch ? parseInt(numMatch[1], 10) : 0;
+                $displayElement.text(labelPrefix + (currentVal + 1));
+            }
+        }
+    }
+
+    // 1. External / Affiliate product clicks
+    $('body').on('click', 'a.product_type_external, .product_type_external, .single_add_to_cart_button', function(e) {
         var $button = $(this);
+        var $form = $button.closest('form.cart');
+        
+        // Determine if this is an external/affiliate product button
+        var isExternal = false;
+        if ($button.hasClass('product_type_external') || $button.is('a.product_type_external') || $button.closest('.product_type_external').length) {
+            isExternal = true;
+        } else if ($form.length && $form.attr('method') && $form.attr('method').toLowerCase() === 'get') {
+            isExternal = true;
+        } else if ($('.err-click-count-display[data-product-type="external"]').length > 0) {
+            isExternal = true;
+        }
 
-        var productId;
+        if (!isExternal) {
+            // Normal WooCommerce product (Simple, Variable, Grouped):
+            // Standard form submit will be handled by server-side `woocommerce_add_to_cart` hook.
+            return;
+        }
 
-        // Priority 1: Get from the data-product_id attribute of the button (MOST IMPORTANT for home/shop)
-        productId = $button.data('product_id');
+        // It is an External product
+        var productId = $button.data('product_id');
 
-        // Priority 2: If it is a <button> and there is no data-product_id, try looking in the form that contains it
-        if (!productId && $button.is('button')) {
-            var $productForm = $button.closest('form.cart');
+        if (!productId && $form.length) {
+            productId = $form.data('product_id');
+            if (!productId) {
+                var $idInput = $form.find('input[name="product_id"], input[name="add-to-cart"], input[name="download_product_id"]');
+                if ($idInput.length) {
+                    productId = $idInput.val();
+                }
+            }
+        }
 
-            if ($productForm.length) {
-                productId = $productForm.data('product_id');
-
-                if (!productId) {
-                    var $idInput = $productForm.find('input[name="product_id"], input[name="add-to-cart"], input[name="download_product_id"]');
-                    if ($idInput.length) {
-                        productId = $idInput.val();
+        if (!productId) {
+            var $display = $('.err-click-count-display[data-product-id]');
+            if ($display.length) {
+                productId = $display.data('product-id');
+            } else if ($('body').hasClass('single-product')) {
+                var bodyClasses = $('body').attr('class');
+                if (bodyClasses) {
+                    var classList = bodyClasses.split(/\s+/);
+                    for (var i = 0; i < classList.length; i++) {
+                        if (classList[i].startsWith('postid-')) {
+                            productId = classList[i].substring('postid-'.length);
+                            break;
+                        }
                     }
                 }
             }
         }
-        
-        // Priority 3: Fallback mechanism for single product page (if the above fails AND you are on a single page)
-        if (!productId && $('body').hasClass('single-product')) {
-            const bodyClasses = $('body').attr('class');
 
-            if (bodyClasses) {
-                const classList = bodyClasses.split(/\s+/);
+        if (!productId) {
+            return;
+        }
 
-                for (const cls of classList) {
+        // Get target URL for external product
+        var targetUrl = '';
+        if ($form.length && $form.attr('action')) {
+            targetUrl = $form.attr('action').trim();
+        } else if ($button.is('a') && $button.attr('href')) {
+            targetUrl = $button.attr('href').trim();
+        }
 
-                    if (cls.startsWith('postid-')) {
-                        productId = cls.substring('postid-'.length);
-                        break;
+        var targetAttr = $button.attr('target') || ($form.length ? $form.attr('target') : '') || '';
+
+        // Prevent default GET form submission / navigation so page does not reload to '#' or '?'
+        e.preventDefault();
+
+        // Optimistic UI update: immediately increment the display counter
+        updateCounterDisplay(productId);
+
+        // Send AJAX increment request to server
+        if (typeof ErrClickCounter !== 'undefined' && ErrClickCounter.ajax_url && ErrClickCounter.nonce) {
+            var postData = {
+                action: 'errplugin_increment_click_count',
+                product_id: productId,
+                nonce: ErrClickCounter.nonce
+            };
+
+            // Use fetch with keepalive if supported, or $.ajax
+            if (window.fetch) {
+                var formData = new URLSearchParams();
+                for (var key in postData) {
+                    if (postData.hasOwnProperty(key)) {
+                        formData.append(key, postData[key]);
                     }
                 }
 
+                fetch(ErrClickCounter.ajax_url, {
+                    method: 'POST',
+                    body: formData,
+                    keepalive: true,
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+                    }
+                }).then(function(response) {
+                    return response.json();
+                }).then(function(res) {
+                    if (res && res.success && res.data && typeof res.data.new_count !== 'undefined') {
+                        updateCounterDisplay(productId, res.data.new_count);
+                    }
+                }).catch(function(err) {
+                    console.log('Error recording external click:', err);
+                });
+            } else {
+                $.ajax({
+                    url: ErrClickCounter.ajax_url,
+                    type: 'POST',
+                    data: postData,
+                    success: function(response) {
+                        if (response.success && response.data && typeof response.data.new_count !== 'undefined') {
+                            updateCounterDisplay(productId, response.data.new_count);
+                        }
+                    }
+                });
+            }
+        }
+
+        // Handle navigation to external URL if it is a real URL (not '#' or empty or javascript:)
+        if (targetUrl && targetUrl !== '#' && !targetUrl.startsWith('javascript:')) {
+            if (targetAttr === '_blank') {
+                window.open(targetUrl, '_blank');
+            } else {
+                setTimeout(function() {
+                    window.location.href = targetUrl;
+                }, 100);
+            }
+        }
+    });
+
+    // 2. WooCommerce AJAX Add-To-Cart: listen to WooCommerce added_to_cart trigger
+    $(document.body).on('added_to_cart', function(event, fragments, cart_hash, $button) {
+        var productId;
+
+        if ($button && $button.length) {
+            productId = $button.data('product_id');
+            if (!productId) {
+                var $form = $button.closest('form.cart');
+                if ($form.length) {
+                    productId = $form.data('product_id') || $form.find('input[name="product_id"], input[name="add-to-cart"]').val();
+                }
+            }
+        }
+
+        if (!productId && $('body').hasClass('single-product')) {
+            var $display = $('.err-click-count-display[data-product-id]');
+            if ($display.length) {
+                productId = $display.data('product-id');
             }
         }
 
         if (productId) {
-            console.log('Clicks button clicked. Product ID:', productId, 'Page is single product:', $('body').hasClass('single-product')); // Debug
-            
-            if (typeof ErrClickCounter === 'undefined' || !ErrClickCounter.ajax_url || !ErrClickCounter.nonce) {
-                return;
-            }
-
-            $.ajax({
-                url: ErrClickCounter.ajax_url,
-                type: 'POST',
-                data: {
-                    action: 'errplugin_increment_click_count',
-                    product_id: productId,
-                    nonce: ErrClickCounter.nonce
-                },
-
-                success: function(response) {
-                    if (response.success && response.data && typeof response.data.new_count !== 'undefined') {
-                        console.log('Count updated for product ' + productId + '. New count: ' + response.data.new_count);  // Debug
-
-                        var $displayElement = $('.err-click-count-display[data-product-id="' + productId + '"]');
-                        if ($displayElement.length) {
-                            var labelPrefix = $displayElement.data('label-prefix');
-                            if (typeof labelPrefix === 'undefined' || labelPrefix === '') {
-                                var currentText = $displayElement.text().trim();
-                                var match = currentText.match(/(.*[:\s])\d+$/);
-                                if (match && match[1]) {
-                                    labelPrefix = match[1].trim() + ' ';
-                                } else {
-                                    labelPrefix = 'Clicks: ';
-                                }
-                            }
-                            $displayElement.text(labelPrefix + response.data.new_count);
-                        }
-                    }
-                },
-
-                error: function(errorThrown) {
-                    console.log('AJAX error updating clicks count:', errorThrown);  // Debug
-                }
-
-            });
-
-        } else {
-            console.log('Could not determine Product ID for this clicks button. Page is single product:', $('body').hasClass('single-product'));  // Debug
+            updateCounterDisplay(productId);
         }
     });
+
 });

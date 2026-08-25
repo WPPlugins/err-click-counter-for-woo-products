@@ -3,9 +3,9 @@ Contributors:       nmtnguyen56
 Donate link:        https://chout.id.vn/donate
 Tags:               Woowoocommerce, click counter, product clicks, tracking, external product
 Requires at least:  5.2
-Tested up to:       7.0
+Tested up to:       7.1
 Requires PHP:       7.4
-Stable tag:         1.27.0
+Stable tag:         1.27.1
 License:            GPLv2 or later
 License URI:        https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,11 @@ The plugin includes an `err-click-counter-for-woo-products.pot` file so you can 
 5.  **"Clicks" column in the admin product list:** Shows the new column in the WooCommerce product list, displaying click counts and sortability.
 
 == Changelog ==
+
+= 1.27.1 =
+* Tested up to WordPress 7.1.
+* Fix: Resolve race condition where click counter did not update immediately on the first "Add to cart" action.
+* Fix: Prevent unexpected page reloads and ensure instant click counter updates for External/Affiliate products.
 
 = 1.27.0 =
 * Security Fix: Resolve potential IDOR vulnerability in AJAX click counter.

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:         Click Counter for Woo Products
  * Description:         Tracks and displays the number of clicks on WooCommerce product buttons (e.g., 'Add to cart', external product links).
- * Version:             1.27.0
+ * Version:             1.27.1
  * Requires at least:   5.2
  * Requires PHP:        7.4
  * Requires Plugins:    woocommerce
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // REWRITTEN: Use a unique and longer prefix for all constants.
 define( 'ERRCCFWP_SETTINGS_SLUG', 'err-click-counter-settings' );
 define( 'ERRCCFWP_OPTION_NAME', 'errplugin_click_counter_options' );
-define( 'ERRCCFWP_VERSION', '1.27.0' );
+define( 'ERRCCFWP_VERSION', '1.27.1' );
 
 add_action('admin_menu', 'errplugin_click_counter_add_settings_page');
 function errplugin_click_counter_add_settings_page() {
@@ -50,20 +50,21 @@ function errplugin_click_counter_register_settings() {
     );
 
     add_settings_field(
+        'errplugin_click_counter_normal_product_label_field',
+        __('Custom Label for Normal Product Actions', 'err-click-counter-for-woo-products'),
+        'errplugin_click_counter_normal_product_label_field_render',
+        ERRCCFWP_SETTINGS_SLUG,
+        'errplugin_click_counter_label_section',
+        array('label_for' => 'errplugin_normal_product_label')
+    );
+
+    add_settings_field(
         'errplugin_click_counter_label_type_field',
         __('Choose Label for External Product', 'err-click-counter-for-woo-products'),
         'errplugin_click_counter_label_type_field_render',
         ERRCCFWP_SETTINGS_SLUG,
         'errplugin_click_counter_label_section', 
         array('label_for' => 'errplugin_label_type')
-    );
-
-    add_settings_field(
-        'errplugin_click_counter_normal_product_label_field',
-        __('Custom Label for Normal Product Actions', 'err-click-counter-for-woo-products'),
-        'errplugin_click_counter_normal_product_label_field_render',
-        ERRCCFWP_SETTINGS_SLUG,
-        'errplugin_click_counter_label_section'
     );
 }
 
@@ -80,6 +81,11 @@ function errplugin_click_counter_add_settings_action_link( $links ) {
 
 function errplugin_click_counter_sanitize_options($input) {
     $new_input = array();
+    if (isset($input['normal_product_label'])) {
+        $new_input['normal_product_label'] = sanitize_text_field($input['normal_product_label']);
+    } else {
+        $new_input['normal_product_label'] = 'Added to cart:';
+    }
     if (isset($input['label_type'])) {
         $allowed_labels = array('downloads', 'clicks');
         if (in_array($input['label_type'], $allowed_labels, true)) {
@@ -88,12 +94,21 @@ function errplugin_click_counter_sanitize_options($input) {
             $new_input['label_type'] = 'clicks';
         }
     }
-    if (isset($input['normal_product_label'])) {
-        $new_input['normal_product_label'] = sanitize_text_field($input['normal_product_label']);
-    } else {
-        $new_input['normal_product_label'] = 'Added to cart:';
-    }
     return $new_input;
+}
+
+function errplugin_click_counter_normal_product_label_field_render() {
+    $options = get_option(ERRCCFWP_OPTION_NAME);
+    $normal_product_label = isset($options['normal_product_label']) ? $options['normal_product_label'] : __('Added to cart:', 'err-click-counter-for-woo-products');
+    ?>
+    <input type="text" id="errplugin_normal_product_label" 
+           name="errplugin_click_counter_options[normal_product_label]" 
+           value="<?php echo esc_attr($normal_product_label); ?>" 
+           class="regular-text" />
+    <p class="description">
+        <?php esc_html_e('Enter the custom label for simple, variable, or grouped products. Example: "Added to cart:" or "Popularity:".', 'err-click-counter-for-woo-products'); ?>
+    </p>
+    <?php
 }
 
 function errplugin_click_counter_label_type_field_render() {
@@ -110,20 +125,6 @@ function errplugin_click_counter_label_type_field_render() {
     </select>
     <p class="description">
         <?php esc_html_e('Select the label you want to display before the count for "External product".', 'err-click-counter-for-woo-products'); ?>
-    </p>
-    <?php
-}
-
-function errplugin_click_counter_normal_product_label_field_render() {
-    $options = get_option(ERRCCFWP_OPTION_NAME);
-    $normal_product_label = isset($options['normal_product_label']) ? $options['normal_product_label'] : __('Added to cart:', 'err-click-counter-for-woo-products');
-    ?>
-    <input type="text" id="errplugin_normal_product_label" 
-           name="errplugin_click_counter_options[normal_product_label]" 
-           value="<?php echo esc_attr($normal_product_label); ?>" 
-           class="regular-text" />
-    <p class="description">
-        <?php esc_html_e('Enter the custom label for simple, variable, or grouped products. Example: "Added to cart:" or "Popularity:".', 'err-click-counter-for-woo-products'); ?>
     </p>
     <?php
 }
@@ -277,44 +278,91 @@ function errplugin_product_clicks_column_orderby( $query ) {
     }
 }
 
+/**
+ * Increment product click count atomically and invalidate cache.
+ *
+ * @param int $product_id Product ID to increment clicks for.
+ * @return int|false New click count or false on failure.
+ */
+function errplugin_increment_product_clicks( $product_id ) {
+    global $wpdb;
+
+    $product_id = intval( $product_id );
+    if ( ! $product_id || get_post_type( $product_id ) !== 'product' ) {
+        return false;
+    }
+
+    $meta_key = '_product_click_count';
+
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+    $exists = $wpdb->get_var( $wpdb->prepare(
+        "SELECT meta_id FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = %s LIMIT 1",
+        $product_id,
+        $meta_key
+    ) );
+
+    if ( $exists ) {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $wpdb->query( $wpdb->prepare(
+            "UPDATE {$wpdb->postmeta} SET meta_value = meta_value + 1 WHERE post_id = %d AND meta_key = %s",
+            $product_id,
+            $meta_key
+        ) );
+    } else {
+        add_post_meta( $product_id, $meta_key, 1, true );
+    }
+
+    // Crucial: Invalidate WordPress post meta cache so get_post_meta() immediately reflects the new value
+    wp_cache_delete( $product_id, 'post_meta' );
+
+    $count = get_post_meta( $product_id, $meta_key, true );
+    return intval( $count );
+}
+
+/**
+ * Track add-to-cart events directly on the server to prevent race conditions during page reload.
+ */
+add_action( 'woocommerce_add_to_cart', 'errplugin_track_woocommerce_add_to_cart', 10, 6 );
+function errplugin_track_woocommerce_add_to_cart( $cart_item_key, $product_id, $quantity, $variation_id, $variation, $cart_item_data ) {
+    static $tracked_products = array();
+
+    $product_id = intval( $product_id );
+    if ( ! $product_id ) {
+        return;
+    }
+
+    if ( ! isset( $tracked_products[ $product_id ] ) ) {
+        errplugin_increment_product_clicks( $product_id );
+        $tracked_products[ $product_id ] = true;
+    }
+
+    // If this was added from a grouped product page, also track the parent grouped product
+    if ( isset( $_REQUEST['add-to-cart'] ) ) {
+        $parent_id = intval( $_REQUEST['add-to-cart'] );
+        if ( $parent_id && $parent_id !== $product_id && ! isset( $tracked_products[ $parent_id ] ) ) {
+            $parent_product = function_exists( 'wc_get_product' ) ? wc_get_product( $parent_id ) : null;
+            if ( $parent_product && $parent_product->is_type( 'grouped' ) ) {
+                errplugin_increment_product_clicks( $parent_id );
+                $tracked_products[ $parent_id ] = true;
+            }
+        }
+    }
+}
+
 add_action('wp_ajax_errplugin_increment_click_count', 'errplugin_handle_increment_click_count');
 add_action('wp_ajax_nopriv_errplugin_increment_click_count', 'errplugin_handle_increment_click_count'); 
 function errplugin_handle_increment_click_count() {
-    global $wpdb;
-
     check_ajax_referer('errplugin_click_counter_nonce', 'nonce');
 
     if (isset($_POST['product_id']) && !empty($_POST['product_id'])) {
         $product_id = intval($_POST['product_id']);
+        $new_count  = errplugin_increment_product_clicks($product_id);
 
-        if ( get_post_type($product_id) !== 'product' ) {
-            wp_send_json_error('Invalid product ID.');
-            wp_die();
-        }
-
-        $meta_key = '_product_click_count';
-
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        $exists = $wpdb->get_var( $wpdb->prepare(
-            "SELECT meta_id FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = %s",
-            $product_id,
-            $meta_key
-        ) );
-
-        if ( $exists ) {
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-            $wpdb->query( $wpdb->prepare(
-                "UPDATE {$wpdb->postmeta} SET meta_value = meta_value + 1 WHERE post_id = %d AND meta_key = %s",
-                $product_id,
-                $meta_key
-            ) );
+        if (false !== $new_count) {
+            wp_send_json_success(array('new_count' => $new_count));
         } else {
-            add_post_meta( $product_id, $meta_key, 1, true );
+            wp_send_json_error('Invalid product ID.');
         }
-
-        $count = get_post_meta($product_id, $meta_key, true);
-
-        wp_send_json_success(array('new_count' => intval($count)));
     } else {
         wp_send_json_error('Missing or invalid product ID.');
     }
@@ -367,9 +415,9 @@ function errplugin_click_count_html() {
         
         $product_id = $product->get_id();
         $click_count = get_post_meta($product_id, '_product_click_count', true);
-        $display_count = ($click_count === '') ? 0 : intval($click_count); 
+        $display_count = ($click_count === '' || false === $click_count) ? 0 : intval($click_count); 
         
-        echo '<p class="err-click-count err-click-count-display" data-product-id="' . esc_attr($product_id) . '" data-label-prefix="' . esc_attr($label_prefix) . '">' . esc_html($label_prefix) . esc_html($display_count) . '</p>';
+        echo '<p class="err-click-count err-click-count-display" data-product-id="' . esc_attr($product_id) . '" data-product-type="external" data-label-prefix="' . esc_attr($label_prefix) . '">' . esc_html($label_prefix) . esc_html($display_count) . '</p>';
     
     } elseif ( $product->is_type(array('simple', 'variable', 'grouped')) ) {
 
@@ -387,10 +435,11 @@ function errplugin_click_count_html() {
         $raw_label_for_data_attribute = $raw_label_for_display;
 
         $click_count = get_post_meta($product_id, '_product_click_count', true);
-        $display_count = ($click_count === '') ? 0 : intval($click_count);
+        $display_count = ($click_count === '' || false === $click_count) ? 0 : intval($click_count);
 
         echo '<p class="err-click-count err-click-count-display" 
                 data-product-id="' . esc_attr($product_id) . '" 
+                data-product-type="normal"
                 data-label-prefix="' . esc_attr($raw_label_for_data_attribute) . '">'
             . esc_html($raw_label_for_display) . esc_html($display_count)
             . '</p>';
