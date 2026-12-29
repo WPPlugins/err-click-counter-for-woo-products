@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Click Counter for Woo Products 1.27.2\n"
+"Project-Id-Version: Click Counter for Woo Products 1.27.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/err-click-counter-for-woo-products/\n"
 "POT-Creation-Date: 2025-06-02 13:45+0700\n"
 "MIME-Version: 1.26.0\n"
@@ -109,7 +109,26 @@ msgstr ""
 msgid "Downloads: "
 msgstr ""
 
-#: err-click-counter-for-woo-products.php:296
-#: err-click-counter-for-woo-products.php:298
+#: err-click-counter-for-woo-products.php
+msgid "Click Count"
+msgstr ""
+
+#: err-click-counter-for-woo-products.php
+msgid "Edit or reset the click count for this product. Enter 0 to reset."
+msgstr ""
+
+#: err-click-counter-for-woo-products.php
+msgid "Invalid product ID."
+msgstr ""
+
+#: err-click-counter-for-woo-products.php
+msgid "Too many requests. Please try again later."
+msgstr ""
+
+#: err-click-counter-for-woo-products.php
+msgid "Donate to support this plugin"
+msgstr ""
+
+#: err-click-counter-for-woo-products.php
 msgid "Donate"
 msgstr ""

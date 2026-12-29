@@ -1,12 +1,37 @@
 jQuery(document).ready(function($) {
 
+    // Helper: parse and validate a positive integer product ID
+    function parseProductId(rawId) {
+        var parsed = parseInt(rawId, 10);
+        return (isNaN(parsed) || parsed <= 0) ? 0 : parsed;
+    }
+
+    // Helper: allow only safe http/https URLs for external product navigation
+    function getSafeExternalUrl(rawUrl) {
+        if (!rawUrl || rawUrl === '#') {
+            return '';
+        }
+
+        try {
+            var parsed = new URL(rawUrl, window.location.origin);
+            if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                return parsed.href;
+            }
+        } catch (err) {
+            return '';
+        }
+
+        return '';
+    }
+
     // Helper: update display element counter in DOM
     function updateCounterDisplay(productId, newCount) {
-        if (!productId) {
+        var safeProductId = parseProductId(productId);
+        if (!safeProductId) {
             return;
         }
 
-        var $displayElement = $('.err-click-count-display[data-product-id="' + productId + '"]');
+        var $displayElement = $('.err-click-count-display[data-product-id="' + safeProductId + '"]');
         if ($displayElement.length) {
             var labelPrefix = $displayElement.data('label-prefix');
             if (typeof labelPrefix === 'undefined' || labelPrefix === '') {
@@ -19,8 +44,8 @@ jQuery(document).ready(function($) {
                 }
             }
 
-            if (typeof newCount === 'number') {
-                $displayElement.text(labelPrefix + newCount);
+            if (typeof newCount === 'number' && isFinite(newCount) && newCount >= 0) {
+                $displayElement.text(labelPrefix + Math.floor(newCount));
             } else {
                 // Increment existing displayed value by 1
                 var text = $displayElement.text().trim();
@@ -83,6 +108,7 @@ jQuery(document).ready(function($) {
             }
         }
 
+        productId = parseProductId(productId);
         if (!productId) {
             return;
         }
@@ -130,7 +156,7 @@ jQuery(document).ready(function($) {
                 }).then(function(response) {
                     return response.json();
                 }).then(function(res) {
-                    if (res && res.success && res.data && typeof res.data.new_count !== 'undefined') {
+                    if (res && res.success && res.data && typeof res.data.new_count === 'number') {
                         updateCounterDisplay(productId, res.data.new_count);
                     }
                 }).catch(function(err) {
@@ -142,7 +168,7 @@ jQuery(document).ready(function($) {
                     type: 'POST',
                     data: postData,
                     success: function(response) {
-                        if (response.success && response.data && typeof response.data.new_count !== 'undefined') {
+                        if (response && response.success && response.data && typeof response.data.new_count === 'number') {
                             updateCounterDisplay(productId, response.data.new_count);
                         }
                     }
@@ -150,13 +176,14 @@ jQuery(document).ready(function($) {
             }
         }
 
-        // Handle navigation to external URL if it is a real URL (not '#' or empty or javascript:)
-        if (targetUrl && targetUrl !== '#' && !targetUrl.startsWith('javascript:')) {
+        // Handle navigation to external URL only for safe http/https schemes
+        var safeUrl = getSafeExternalUrl(targetUrl);
+        if (safeUrl) {
             if (targetAttr === '_blank') {
-                window.open(targetUrl, '_blank');
+                window.open(safeUrl, '_blank', 'noopener,noreferrer');
             } else {
                 setTimeout(function() {
-                    window.location.href = targetUrl;
+                    window.location.href = safeUrl;
                 }, 100);
             }
         }
@@ -183,6 +210,7 @@ jQuery(document).ready(function($) {
             }
         }
 
+        productId = parseProductId(productId);
         if (productId) {
             updateCounterDisplay(productId);
         }

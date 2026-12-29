@@ -41,7 +41,8 @@ jQuery(document).ready(function($) {
 
         $submitButton.val(ErrAdminSettings.saving_text || 'Saving...').prop('disabled', true);
 
-        var formData = $form.serialize();
+        var normalProductLabel = $form.find('#errplugin_normal_product_label').val();
+        var labelType = $form.find('#errplugin_label_type').val();
 
         $.ajax({
             url: ErrAdminSettings.ajax_url,
@@ -50,7 +51,8 @@ jQuery(document).ready(function($) {
             data: {
                 action: 'errplugin_click_counter_settings_save',
                 nonce: ErrAdminSettings.nonce,
-                settings: formData
+                normal_product_label: typeof normalProductLabel === 'string' ? normalProductLabel : '',
+                label_type: typeof labelType === 'string' ? labelType : 'clicks'
             },
             success: function(response) {
                 if (response && typeof response.success !== 'undefined') {

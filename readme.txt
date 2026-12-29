@@ -3,9 +3,9 @@ Contributors:       nmtnguyen56
 Donate link:        https://chout.id.vn/donate
 Tags:               Woowoocommerce, click counter, product clicks, tracking, external product
 Requires at least:  5.2
-Tested up to:       7.1
+Tested up to:       7.2
 Requires PHP:       7.4
-Stable tag:         1.27.2
+Stable tag:         1.27.3
 License:            GPLv2 or later
 License URI:        https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,7 +21,7 @@ This plugin provides an intuitive way to assess customer engagement and interest
 
 * **Click Tracking:** Automatically counts every time a customer clicks the "Add to cart" button (for simple, variable, grouped products) or the external/affiliate product button.
 * **Display on Product Page:** Shows the click/download count directly on the product detail page, below the add to cart/product button.
-* **Admin Column:** Adds a "Clicks" column to the WooCommerce product list in the admin dashboard, allowing you to quickly view and sort products by popularity.
+* **Admin Column & Manual Editing:** Adds a sortable "Clicks" column to the WooCommerce product list, and allows Administrators and Shop Managers to edit or reset click counts directly from Product Quick Edit or the Product Edit screen.
 * **Customizable Labels:**
     * Choose between "Clicks" or "Downloads" labels for external/affiliate products.
     * Customize the label displayed before the count for regular products (simple, variable, grouped), e.g., "Added to cart:", "Interest:", etc.
@@ -60,7 +60,7 @@ This plugin tracks the number of clicks on the "Add to cart" button for WooComme
 
 = How are clicks counted? =
 
-A click is recorded each time a user clicks the main action button of a product (e.g., "Add to cart", external/affiliate product button) on the shop page, category pages, or single product page.
+A click is recorded each time a user clicks the main action button of a product (e.g., "Add to cart", external/affiliate product button) on the shop page, category pages, or single product page. To prevent accidental double-clicks and spam on external/affiliate products, repeated clicks on the same product from the same visitor have a 3-second cooldown (customizable via filter).
 
 = Can I customize the display label? =
 
@@ -89,9 +89,9 @@ No. The plugin uses AJAX to update click counts asynchronously, meaning it doesn
 
 Click counts are stored as post meta for each product, with the meta key `_product_click_count`.
 
-= Can I reset the click count for a product? =
+= Can I reset or edit the click count for a product? =
 
-Currently, there is no direct option to reset from the user interface. You can delete the `_product_click_count` meta for that product in the database (e.g., using a post meta management plugin) if necessary.
+Yes. Administrators and Shop Managers can edit or reset a product's click count directly from **Products > Quick Edit** or from the **Click Counter** meta box on the individual product edit screen (enter `0` to reset).
 
 = Is the plugin available in my language? =
 
@@ -106,6 +106,15 @@ The plugin includes an `err-click-counter-for-woo-products.pot` file so you can 
 5.  **"Clicks" column in the admin product list:** Shows the new column in the WooCommerce product list, displaying click counts and sortability.
 
 == Changelog ==
+
+= 1.27.3 =
+* Feature: Allow Administrators and Shop Managers to edit or reset product click counts directly via Product Quick Edit and the Product Edit screen.
+* Security Fix: Restrict public AJAX click tracking to published, non-password-protected external products to prevent IDOR and product ID enumeration.
+* Security Fix: Validate parent-child relationship and publish status when tracking grouped product clicks via `woocommerce_add_to_cart`.
+* Security Enhancement: Add per-client burst rate limiting and a 3-second per-product click cooldown (using anonymized IP hashing) to prevent click spam and database overload.
+* Security Enhancement: Enforce an `http:`/`https:` URL allowlist, add `noopener,noreferrer` to `window.open()`, and sanitize product IDs before DOM selector interpolation in frontend JavaScript.
+* Security Enhancement: Harden admin settings AJAX payload handling, add defense-in-depth capability and input type checks, escape translated UI labels, and clean up plugin transients on uninstall.
+* Tested up to 7.2.
 
 = 1.27.2 =
 * Fixed: The plugin generated 3 characters of unexpected output during activation. If you notice “headers already sent” messages, problems with syndication feeds or other issues, try deactivating or removing this plugin.
@@ -130,6 +139,9 @@ The plugin includes an `err-click-counter-for-woo-products.pot` file so you can 
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.27.3 =
+Recommended update: adds manual click count editing in Quick Edit and Product Edit for Administrators/Shop Managers, restricts public AJAX click tracking to published external products, adds anti-spam rate limiting with a 3-second per-product cooldown, and hardens frontend and admin security.
 
 = 1.25.0 =
 * This is the first version of the plugin.
